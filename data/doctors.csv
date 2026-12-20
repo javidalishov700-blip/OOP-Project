@@ -1,0 +1,7 @@
+id,name,surname,phone,department,username,password
+D001,Ahmet,Yilmaz,0532-410-1001,CARDIOLOGY,dr.ahmet,1234
+D002,Selin,Kaya,0533-410-1002,CARDIOLOGY,dr.selin,1234
+D003,Murat,Demir,0535-410-1003,DERMATOLOGY,dr.murat,1234
+D004,Zeynep,Arslan,0536-410-1004,PEDIATRICS,dr.zeynep,1234
+D005,Kemal,Ozturk,0537-410-1005,ORTHOPEDICS,dr.kemal,1234
+D006,Deniz,Aydin,0538-410-1006,NEUROLOGY,dr.deniz,1234
