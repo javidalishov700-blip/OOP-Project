@@ -11,19 +11,20 @@ A desktop Clinic Appointment System built with Java 21 and JavaFX 21 for managin
 
 ## How to Run
 
-### Using Maven (Terminal / Command Prompt)
+### Using Maven Wrapper (No separate Maven installation required)
 
-From the project root directory, run:
+From the project root directory:
 
-```bash
-mvn javafx:run
-```
+- **Windows (Command Prompt / PowerShell):**
+  ```bat
+  mvnw.cmd javafx:run
+  ```
+- **macOS / Linux:**
+  ```bash
+  ./mvnw javafx:run
+  ```
 
-To compile and run the unit tests:
-
-```bash
-mvn test
-```
+If Maven (`mvn`) is already installed on your system, you can also run `mvn javafx:run` or run unit tests with `mvnw.cmd test` / `./mvnw test`.
 
 ### Using IntelliJ IDEA
 
