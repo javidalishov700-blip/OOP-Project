@@ -36,6 +36,7 @@ public class PatientListPane extends VBox {
     private final VBox detailBox;
     private final Button addBtn;
     private final Button editBtn;
+    private final Button deleteBtn;
 
     public PatientListPane(ClinicService service, Staff currentUser, Runnable onDataChanged) {
         this.service = service;
@@ -50,7 +51,7 @@ public class PatientListPane extends VBox {
 
         searchField = new TextField();
         searchField.setPromptText("Search by name, surname, or National ID...");
-        searchField.setPrefWidth(280);
+        searchField.setPrefWidth(240);
         searchField.textProperty().addListener((obs, oldVal, newVal) -> refresh());
 
         patientTable = new TableView<>();
@@ -58,6 +59,7 @@ public class PatientListPane extends VBox {
 
         addBtn = new Button("+ Add Patient");
         addBtn.getStyleClass().add("primary-button");
+        addBtn.setMinWidth(Region.USE_PREF_SIZE);
         addBtn.setDisable(!currentUser.canManagePatients());
         addBtn.setVisible(currentUser.canManagePatients());
         addBtn.setManaged(currentUser.canManagePatients());
@@ -71,6 +73,7 @@ public class PatientListPane extends VBox {
 
         editBtn = new Button("Edit Selected");
         editBtn.getStyleClass().add("secondary-button");
+        editBtn.setMinWidth(Region.USE_PREF_SIZE);
         editBtn.setDisable(true);
         editBtn.setVisible(currentUser.canManagePatients());
         editBtn.setManaged(currentUser.canManagePatients());
@@ -86,10 +89,36 @@ public class PatientListPane extends VBox {
             }
         });
 
+        deleteBtn = new Button("Delete Selected");
+        deleteBtn.getStyleClass().add("danger-button");
+        deleteBtn.setMinWidth(Region.USE_PREF_SIZE);
+        deleteBtn.setDisable(true);
+        deleteBtn.setVisible(currentUser.canManagePatients());
+        deleteBtn.setManaged(currentUser.canManagePatients());
+        deleteBtn.setOnAction(e -> {
+            Patient selected = patientTable.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                return;
+            }
+            int apptCount = service.getPatientHistory(selected).size();
+            String msg = "Delete patient " + selected.getFullName() + " (" + selected.getNationalId() + ")?";
+            if (apptCount > 0) {
+                msg += "\n\nThis will also remove " + apptCount + " associated appointment(s).";
+            }
+            if (AlertHelper.showConfirm(getScene().getWindow(), "Delete Patient", msg)) {
+                try {
+                    service.deletePatient(selected, currentUser);
+                    onDataChanged.run();
+                } catch (IllegalArgumentException ex) {
+                    AlertHelper.showError(getScene().getWindow(), "Cannot Delete Patient", ex.getMessage());
+                }
+            }
+        });
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox topBar = new HBox(10, title, spacer, searchField, addBtn, editBtn);
+        HBox topBar = new HBox(10, title, spacer, searchField, addBtn, editBtn, deleteBtn);
         topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.getStyleClass().add("card-box");
 
@@ -120,7 +149,9 @@ public class PatientListPane extends VBox {
         detailBox.getStyleClass().add("card-box");
 
         patientTable.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            editBtn.setDisable(newVal == null || !currentUser.canManagePatients());
+            boolean disableAction = newVal == null || !currentUser.canManagePatients();
+            editBtn.setDisable(disableAction);
+            deleteBtn.setDisable(disableAction);
             renderPatientDetails(newVal);
         });
 
@@ -142,6 +173,7 @@ public class PatientListPane extends VBox {
             renderPatientDetails(previouslySelected);
         } else {
             editBtn.setDisable(true);
+            deleteBtn.setDisable(true);
             renderPatientDetails(null);
         }
     }

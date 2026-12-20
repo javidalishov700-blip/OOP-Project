@@ -261,6 +261,17 @@ class ClinicSystemTest {
         assertTrue(content.contains("Merve Koc"));
         assertTrue(content.contains("14:00-14:30"));
         assertTrue(content.contains("LUNCH BREAK"));
+
+        // Doctor cannot delete patient; receptionist can and associated appointments are removed
+        assertThrows(IllegalArgumentException.class, () -> service.deletePatient(pat, doc));
+        Staff admin = service.authenticate("admin", "admin");
+        service.deletePatient(pat, admin);
+        assertTrue(service.getSortedPatients().isEmpty());
+        assertTrue(service.getAllAppointments().isEmpty());
+
+        ClinicService reloaded = new ClinicService(new CsvStorage(tempDir));
+        assertTrue(reloaded.getSortedPatients().isEmpty());
+        assertTrue(reloaded.getAllAppointments().isEmpty());
     }
 
     @Test

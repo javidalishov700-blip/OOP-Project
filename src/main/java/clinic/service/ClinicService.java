@@ -388,6 +388,19 @@ public class ClinicService {
         savePatients();
     }
 
+    public void deletePatient(Patient patient, Staff actor) {
+        if (patient == null) {
+            throw new IllegalArgumentException("No patient selected.");
+        }
+        if (actor == null || !actor.canManagePatients()) {
+            throw new IllegalArgumentException("You do not have permission to delete patients.");
+        }
+        appointments.removeIf(a -> a.getPatient().getId().equals(patient.getId()));
+        patients.removeIf(p -> p.getId().equals(patient.getId()));
+        saveAppointments();
+        savePatients();
+    }
+
     public Appointment bookAppointment(Patient patient, Doctor doctor, LocalDate date,
                                        LocalTime startTime, String notes) throws AppointmentConflictException {
         validateBookingRules(patient, doctor, date, startTime, null, true);
